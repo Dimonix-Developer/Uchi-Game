@@ -4,6 +4,7 @@ const admin = require("firebase-admin");
 const path = require("node:path");
 
 const app = express();
+app.use(express.json({ limit: "32kb" }));
 app.disable("x-powered-by");
 
 const PORT = Number(process.env.PORT || 8080);
