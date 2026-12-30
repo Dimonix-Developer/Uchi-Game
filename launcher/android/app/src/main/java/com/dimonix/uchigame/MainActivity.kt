@@ -28,7 +28,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 36, 22, 24)
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
         val title = TextView(this).apply {
             text = "UCHI GAME"
@@ -183,7 +183,7 @@ class MainActivity : Activity() {
         val splash = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(background)
+            setBackgroundColor(this@MainActivity.background)
         }
         val logo = TextView(this).apply {
             text = "UCHI GAME"
