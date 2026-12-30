@@ -89,7 +89,7 @@ class MainActivity : Activity() {
                                 .list("com.dimonix.minecraft-bedrock")
                             runOnUiThread {
                                 Toast.makeText(this@MainActivity,
-                                    "Uchi Cloud: " + saves.optJSONArray("saves")?.length().or(0) + " сохранений",
+                                    "Uchi Cloud: " + saves.optJSONArray("saves")?.length() ?: 0 + " сохранений",
                                     Toast.LENGTH_LONG).show()
                             }
                         } catch (error: Exception) {
