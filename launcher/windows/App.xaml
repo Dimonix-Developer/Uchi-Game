@@ -1,0 +1,9 @@
+<Application x:Class="UchiGame.Windows.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <SolidColorBrush x:Key="UchiBackground" Color="#11131A"/>
+  <SolidColorBrush x:Key="UchiAccent" Color="#8B7CFF"/>
+ </Application.Resources>
+</Application>
