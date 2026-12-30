@@ -144,4 +144,116 @@ app.delete("/v1/saves/:gameId/:slot", requireUser, requireConsent, async (req, r
   }
 });
 
+
+const crypto = require("node:crypto");
+const db = admin.firestore();
+const DEVICE_SESSION_TTL_MS = 5 * 60 * 1000;
+
+function randomCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let value = "";
+  for (let i = 0; i < 8; i++) value += alphabet[crypto.randomInt(alphabet.length)];
+  return value.slice(0, 4) + "-" + value.slice(4);
+}
+
+function hashSecret(value) {
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+app.post("/v1/device/start", async (_req, res) => {
+  try {
+    const sessionId = crypto.randomUUID();
+    const deviceSecret = crypto.randomBytes(32).toString("base64url");
+    const userCode = randomCode();
+    const expiresAt = Date.now() + DEVICE_SESSION_TTL_MS;
+    await db.collection("uchiDeviceSessions").doc(sessionId).create({
+      userCode,
+      deviceSecretHash: hashSecret(deviceSecret),
+      status: "pending",
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      expiresAt
+    });
+    res.json({
+      sessionId,
+      deviceSecret,
+      userCode,
+      expiresAt,
+      verificationUrl: "https://dimonix-developer.github.io/chatly-id/?uchiDeviceCode=" + encodeURIComponent(userCode)
+    });
+  } catch (error) {
+    console.error("Device session creation failed:", error.message);
+    res.status(500).json({ error: "Could not start Uchi ID sign-in." });
+  }
+});
+
+app.post("/v1/device/approve", requireUser, async (req, res) => {
+  try {
+    const userCode = String(req.body?.userCode || "").toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(userCode)) {
+      return res.status(400).json({ error: "Invalid device code." });
+    }
+    const query = await db.collection("uchiDeviceSessions")
+      .where("userCode", "==", userCode)
+      .where("status", "==", "pending")
+      .limit(1).get();
+    if (query.empty) return res.status(404).json({ error: "Device code not found or already used." });
+    const sessionDoc = query.docs[0];
+    const session = sessionDoc.data();
+    if (Number(session.expiresAt) < Date.now()) {
+      await sessionDoc.ref.update({ status: "expired" });
+      return res.status(410).json({ error: "Device code expired. Start again in Uchi Game." });
+    }
+    const customToken = await admin.auth().createCustomToken(req.user.uid, {
+      uchiGame: true
+    });
+    await sessionDoc.ref.update({
+      status: "approved",
+      uid: req.user.uid,
+      customToken,
+      approvedAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Device approval failed:", error.message);
+    res.status(500).json({ error: "Could not approve Uchi ID sign-in." });
+  }
+});
+
+app.post("/v1/device/poll", async (req, res) => {
+  try {
+    const sessionId = String(req.body?.sessionId || "");
+    const deviceSecret = String(req.body?.deviceSecret || "");
+    if (!/^[0-9a-f-]{36}$/i.test(sessionId) || deviceSecret.length < 32) {
+      return res.status(400).json({ error: "Invalid device session." });
+    }
+    const ref = db.collection("uchiDeviceSessions").doc(sessionId);
+    const result = await db.runTransaction(async tx => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return { status: "missing" };
+      const data = snap.data();
+      if (data.deviceSecretHash !== hashSecret(deviceSecret)) return { status: "invalid" };
+      if (Number(data.expiresAt) < Date.now() && data.status === "pending") {
+        tx.update(ref, { status: "expired" });
+        return { status: "expired" };
+      }
+      if (data.status === "pending") return { status: "pending" };
+      if (data.status !== "approved" || !data.customToken) return { status: data.status || "missing" };
+      tx.update(ref, {
+        status: "consumed",
+        customToken: admin.firestore.FieldValue.delete(),
+        consumedAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+      return { status: "approved", customToken: data.customToken };
+    });
+    if (result.status === "approved") return res.json({ status: "approved", customToken: result.customToken });
+    if (result.status === "pending") return res.status(202).json({ status: "pending" });
+    if (result.status === "expired") return res.status(410).json({ status: "expired" });
+    if (result.status === "invalid") return res.status(403).json({ error: "Invalid device secret." });
+    return res.status(404).json({ error: "Device session unavailable." });
+  } catch (error) {
+    console.error("Device polling failed:", error.message);
+    res.status(500).json({ error: "Could not check Uchi ID sign-in." });
+  }
+});
+
 app.listen(PORT, "0.0.0.0", () => console.log("Uchi Cloud Save API listening on " + PORT));
