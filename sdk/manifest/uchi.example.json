@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "game": {
+    "id": "com.example.mygame",
+    "name": "Example Game",
+    "developer": "Example Studio",
+    "version": "1.0.0"
+  },
+  "platforms": {
+    "windows": {
+      "executable": "Game.exe",
+      "workingDirectory": "."
+    },
+    "android": {
+      "packageName": "com.example.mygame"
+    }
+  },
+  "splash": {
+    "enabled": false,
+    "asset": "UchiGame/splash.png",
+    "durationMs": 1800
+  },
+  "saves": {
+    "enabled": false,
+    "mode": "manual",
+    "allowedPaths": []
+  }
+}
