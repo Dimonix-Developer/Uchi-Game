@@ -17,6 +17,7 @@ public sealed class GameEntry
 public partial class MainWindow : Window
 {
     private readonly ObservableCollection<GameEntry> _games = new();
+    private UchiIdentity? _identity;
     private readonly string _libraryFile = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "UchiGame", "library.json");
@@ -105,15 +106,39 @@ public partial class MainWindow : Window
         }
     }
 
-    private void UchiId_Click(object sender, RoutedEventArgs e)
+    private async void UchiId_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Uchi ID будет единым аккаунтом для библиотеки и облачных сохранений. Нужно выбрать: отдельные Uchi ID аккаунты или вход через уже существующий Chatly ID.",
-            "Uchi ID — настройка", MessageBoxButton.OK, MessageBoxImage.Information);
+        try
+        {
+            StatusText.Text = "Открой Chatly ID в браузере и подтверди код входа…";
+            var client = new UchiIdClient();
+            _identity = await client.SignInAsync();
+            StatusText.Text = string.IsNullOrWhiteSpace(_identity.Email)
+                ? "Uchi ID подключён через Chatly ID."
+                : "Uchi ID подключён: " + _identity.Email;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Вход Uchi ID не завершён: " + ex.Message;
+        }
     }
 
-    private void CloudSaves_Click(object sender, RoutedEventArgs e)
+    private async void CloudSaves_Click(object sender, RoutedEventArgs e)
     {
-        MessageBox.Show("Uchi Cloud API пока требует публикации и настройки Firebase Storage. Облачные сохранения будут доступны после подключения Uchi ID и согласия игрока.",
-            "Uchi Cloud Saves", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (_identity is null)
+        {
+            StatusText.Text = "Сначала войди через Uchi ID.";
+            return;
+        }
+        try
+        {
+            var client = new UchiSaveClient(UchiIdClient.ApiBaseUrl, _identity.IdToken);
+            var result = await client.ListAsync("com.dimonix.minecraft-bedrock");
+            StatusText.Text = "Облачные сохранения: " + result;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Uchi Cloud пока недоступен: " + ex.Message;
+        }
     }
 }
