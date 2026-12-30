@@ -1,27 +1,30 @@
-# Uchi ID
+# Uchi ID — powered by Chatly ID
 
-Uchi ID is the planned account and identity layer for Uchi Game.
+Uchi ID uses the existing Chatly ID identity from Firebase project `chatly-19613`. There is no separate Uchi password or second account database.
 
-## Planned features
-- One account profile for the Windows and Android launchers.
-- Account display name and stable Uchi ID.
-- Sign-in and sign-out.
-- Token-based access to Uchi Cloud Saves.
-- Account privacy controls and a way to revoke cloud-save consent.
+## User experience
+- The launchers display **Sign in with Uchi ID**.
+- The launcher creates a short-lived device session and shows a one-time code.
+- The user opens Chatly ID in the browser, signs in with their existing Chatly ID, checks the code and explicitly approves the Uchi Game sign-in.
+- The launcher polls the device session, receives a one-time Firebase custom token, exchanges it for a Firebase ID token and uses that token for Uchi Cloud API requests.
 
-## Important implementation decision
-The launchers currently show the Uchi ID entry point, but authentication is not yet connected. Before implementing account creation, choose one identity model:
+## Security
+- Passwords are entered only on the official Chatly ID page, never in the launcher.
+- Device codes expire after five minutes and are single-use.
+- Device secrets are held by the launcher and stored only as SHA-256 hashes by the API.
+- The API creates Firebase custom tokens only after verifying a Chatly ID Firebase ID token.
+- The API derives the account UID from the verified token. Clients cannot select another UID.
+- The launcher must not log or publish ID tokens, refresh tokens, device secrets or service-account credentials.
+- The current preview keeps tokens in memory only. Persistent sign-in should use Windows Credential Manager/DPAPI and Android Keystore-backed encrypted storage before public release.
 
-1. **Independent Uchi ID accounts** — a separate Firebase Authentication project and Uchi ID sign-in page.
-2. **Existing Chatly ID accounts** — reuse the user's existing Chatly ID login, clearly labelled as "Uchi ID powered by Chatly ID".
+## Deployment required
+The API code is in `cloud-api/`, but the URL `https://uchi-game-cloud.onrender.com` is a reserved configuration placeholder until the service is deployed. Set `UCHI_CLOUD_API_URL` in the clients and `UCHI_CLOUD_API` in the Chatly ID page to the exact deployed URL.
 
-Do not silently merge accounts or reuse a Chatly ID token as a Uchi ID token without explicit product decision and user-facing disclosure.
+The API requires:
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: service account JSON for the same Firebase project `chatly-19613`.
+- `FIREBASE_STORAGE_BUCKET`: the Firebase Storage bucket name.
 
-## Security requirements
-- Never store passwords in the launcher.
-- Use a supported OAuth/OIDC or Firebase Authentication flow.
-- Keep service-account keys on the server only.
-- Cloud Save API must derive the account UID from a verified ID token, never from a client-supplied UID.
-- Provide account deletion/export and consent revocation before public launch.
+Keep the service-account JSON in Render's secret environment variables only. Never commit it to GitHub or paste it into chat. Firebase Storage must be enabled and configured in the project.
 
-Until the identity model and Firebase project configuration are selected, the launcher button is an informational placeholder, not a working sign-in.
+## Current implementation state
+The device authorization endpoints, Chatly ID approval UI and native client flows have been added. They cannot complete a real sign-in until the API is deployed and its two Firebase environment variables are configured.
