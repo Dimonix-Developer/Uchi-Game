@@ -17,6 +17,7 @@ class MainActivity : Activity() {
     private val background = Color.rgb(17, 19, 26)
     private val accent = Color.rgb(139, 124, 255)
     private lateinit var gamesContainer: LinearLayout
+    private var identity: UchiIdentity? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,11 +43,31 @@ class MainActivity : Activity() {
             setPadding(1, 5, 0, 20)
         }
         val account = Button(this).apply {
-            text = "Uchi ID • Подключение"
+            text = "Войти через Uchi ID"
             setOnClickListener {
-                Toast.makeText(this@MainActivity,
-                    "Uchi ID: нужно выбрать отдельные аккаунты или вход через Chatly ID.",
-                    Toast.LENGTH_LONG).show()
+                isEnabled = false
+                text = "Ожидаем подтверждение Chatly ID…"
+                Thread {
+                    try {
+                        val signedIn = UchiIdClient(this@MainActivity).signIn()
+                        identity = signedIn
+                        runOnUiThread {
+                            text = "Uchi ID подключён"
+                            isEnabled = true
+                            Toast.makeText(this@MainActivity,
+                                "Вход выполнен: " + signedIn.email.ifBlank { signedIn.localId },
+                                Toast.LENGTH_LONG).show()
+                        }
+                    } catch (error: Exception) {
+                        runOnUiThread {
+                            text = "Войти через Uchi ID"
+                            isEnabled = true
+                            Toast.makeText(this@MainActivity,
+                                "Ошибка входа: " + (error.message ?: "неизвестная ошибка"),
+                                Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }.start()
             }
         }
         gamesContainer = LinearLayout(this).apply {
@@ -58,9 +79,28 @@ class MainActivity : Activity() {
         val cloud = Button(this).apply {
             text = "Облачные сохранения"
             setOnClickListener {
-                Toast.makeText(this@MainActivity,
-                    "Uchi Cloud будет доступен после настройки сервера и Uchi ID.",
-                    Toast.LENGTH_LONG).show()
+                val current = identity
+                if (current == null) {
+                    Toast.makeText(this@MainActivity, "Сначала войди через Uchi ID.", Toast.LENGTH_LONG).show()
+                } else {
+                    Thread {
+                        try {
+                            val saves = UchiSaveClient(UchiIdClient.API_BASE_URL, current.idToken)
+                                .list("com.dimonix.minecraft-bedrock")
+                            runOnUiThread {
+                                Toast.makeText(this@MainActivity,
+                                    "Uchi Cloud: " + saves.optJSONArray("saves")?.length().or(0) + " сохранений",
+                                    Toast.LENGTH_LONG).show()
+                            }
+                        } catch (error: Exception) {
+                            runOnUiThread {
+                                Toast.makeText(this@MainActivity,
+                                    "Uchi Cloud пока недоступен: " + (error.message ?: "ошибка"),
+                                    Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }.start()
+                }
             }
         }
         root.addView(title)
