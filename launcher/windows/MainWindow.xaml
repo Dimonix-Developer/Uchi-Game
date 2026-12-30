@@ -1,35 +1,54 @@
 <Window x:Class="UchiGame.Windows.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="Uchi Game" Height="620" Width="980"
- MinHeight="520" MinWidth="780"
- WindowStartupLocation="CenterScreen"
- Background="#11131A" Foreground="White">
- <Grid Margin="28">
-  <Grid.RowDefinitions>
-   <RowDefinition Height="Auto"/>
-   <RowDefinition Height="*"/>
-   <RowDefinition Height="Auto"/>
-  </Grid.RowDefinitions>
-  <DockPanel>
-   <TextBlock Text="UCHI GAME" FontSize="25" FontWeight="Bold"/>
-   <TextBlock Text="  GAME LAUNCHER" Foreground="#A7A9B7" VerticalAlignment="Center"/>
-  </DockPanel>
-  <Border Grid.Row="1" Margin="0,28" Padding="28" CornerRadius="20" Background="#1B1E29">
-   <StackPanel VerticalAlignment="Center">
-    <TextBlock Text="Твоя игровая библиотека" FontSize="30" FontWeight="SemiBold"/>
-    <TextBlock Text="Добавь игру, выбери её файл запуска и нажми Play." Foreground="#B8BAC8" Margin="0,12,0,24"/>
-    <TextBox x:Name="GamePath" Height="42" Padding="10" Background="#292D3B" Foreground="White"
-             BorderBrush="#454A5D" ToolTip="Путь к EXE-файлу игры"/>
-    <WrapPanel Margin="0,16,0,0">
-     <Button Content="Выбрать EXE" Padding="18,10" Margin="0,0,12,0" Click="Browse_Click"/>
-     <Button Content="PLAY" Padding="30,10" Background="#8B7CFF" Foreground="White"
-             BorderThickness="0" Click="Play_Click"/>
-    </WrapPanel>
-    <TextBlock x:Name="StatusText" Text="Windows 10 / 11 • Uchi Game Preview"
-               Foreground="#A7A9B7" Margin="0,22,0,0"/>
+ Title="Uchi Game" Height="700" Width="1120" MinHeight="580" MinWidth="850"
+ WindowStartupLocation="CenterScreen" Background="#10121A" Foreground="White">
+ <Grid Margin="26">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <StackPanel>
+    <TextBlock Text="UCHI GAME" FontSize="27" FontWeight="Bold"/>
+    <TextBlock Text="ТВОЯ ИГРОВАЯ БИБЛИОТЕКА" Foreground="#A7A9B7" FontSize="11" Margin="1,3,0,0"/>
    </StackPanel>
+   <Button Grid.Column="1" Content="Uchi ID • Подключение" Padding="16,10" Background="#292D3B" Foreground="White" BorderBrush="#454A5D" Click="UchiId_Click"/>
+  </Grid>
+  <Border Grid.Row="1" Margin="0,24" Padding="24" CornerRadius="22" Background="#1B1E29">
+   <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel>
+     <TextBlock Text="Мои игры" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Center"/>
+     <Button DockPanel.Dock="Right" Content="+ Добавить игру" Padding="16,9" Background="#8B7CFF" Foreground="White" BorderThickness="0" Click="Browse_Click"/>
+    </DockPanel>
+    <ListBox x:Name="GamesList" Grid.Row="1" Margin="0,18,0,18" Background="#151822" Foreground="White"
+             BorderThickness="0" SelectionChanged="GamesList_SelectionChanged"
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <Border Background="#252A39" CornerRadius="12" Padding="16" Margin="4">
+        <Grid>
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+         <StackPanel>
+          <TextBlock Text="{Binding Name}" FontSize="17" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding Path}" Foreground="#A7A9B7" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+         </StackPanel>
+         <TextBlock Grid.Column="1" Text="PC GAME" Foreground="#B7A9FF" VerticalAlignment="Center" FontSize="10" FontWeight="Bold"/>
+        </Grid>
+       </Border>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <Grid Grid.Row="2">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock x:Name="StatusText" Text="Добавь EXE-файл своей игры." Foreground="#A7A9B7"/>
+      <TextBlock Text="Uchi Save: только при включении разработчиком и согласии игрока." Foreground="#777D90" FontSize="10" Margin="0,5,0,0"/>
+     </StackPanel>
+     <Button Grid.Column="1" Content="Облачные сохранения" Padding="14,10" Margin="8,0" Background="#292D3B" Foreground="White" BorderBrush="#454A5D" Click="CloudSaves_Click"/>
+     <Button Grid.Column="2" Content="ИГРАТЬ" Padding="26,10" Background="#8B7CFF" Foreground="White" BorderThickness="0" Click="Play_Click"/>
+    </Grid>
+   </Grid>
   </Border>
-  <TextBlock Grid.Row="2" Text="Uchi Game • Preview build" Foreground="#777B8D"/>
+  <TextBlock Grid.Row="2" Text="Uchi Game • Preview" Foreground="#777B8D"/>
  </Grid>
 </Window>
