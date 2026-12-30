@@ -1,0 +1,19 @@
+{
+  "name": "uchi-game-cloud-save-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Authenticated opt-in cloud save API for Uchi Game",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}
