@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/.gradle/
+**/build/
+**/.idea/
+*.user
+*.suo
+.env
+*.zip
+google-services.json
+service-account*.json
