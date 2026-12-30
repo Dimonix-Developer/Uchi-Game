@@ -113,7 +113,7 @@ app.get("/v1/saves/:gameId", requireUser, async (req, res) => {
   }
 });
 
-app.get("/v1/saves/:gameId/:slot", requireUser, async (req, res) => {
+app.get("/v1/saves/:gameId/:slot", requireUser, requireConsent, async (req, res) => {
   try {
     const { gameId, slot } = req.params;
     if (!validPart(gameId) || !validPart(slot)) return res.status(400).json({ error: "Invalid gameId or slot." });
