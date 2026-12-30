@@ -1,0 +1,35 @@
+<Window x:Class="UchiGame.Windows.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Uchi Game" Height="620" Width="980"
+ MinHeight="520" MinWidth="780"
+ WindowStartupLocation="CenterScreen"
+ Background="#11131A" Foreground="White">
+ <Grid Margin="28">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <DockPanel>
+   <TextBlock Text="UCHI GAME" FontSize="25" FontWeight="Bold"/>
+   <TextBlock Text="  GAME LAUNCHER" Foreground="#A7A9B7" VerticalAlignment="Center"/>
+  </DockPanel>
+  <Border Grid.Row="1" Margin="0,28" Padding="28" CornerRadius="20" Background="#1B1E29">
+   <StackPanel VerticalAlignment="Center">
+    <TextBlock Text="Твоя игровая библиотека" FontSize="30" FontWeight="SemiBold"/>
+    <TextBlock Text="Добавь игру, выбери её файл запуска и нажми Play." Foreground="#B8BAC8" Margin="0,12,0,24"/>
+    <TextBox x:Name="GamePath" Height="42" Padding="10" Background="#292D3B" Foreground="White"
+             BorderBrush="#454A5D" ToolTip="Путь к EXE-файлу игры"/>
+    <WrapPanel Margin="0,16,0,0">
+     <Button Content="Выбрать EXE" Padding="18,10" Margin="0,0,12,0" Click="Browse_Click"/>
+     <Button Content="PLAY" Padding="30,10" Background="#8B7CFF" Foreground="White"
+             BorderThickness="0" Click="Play_Click"/>
+    </WrapPanel>
+    <TextBlock x:Name="StatusText" Text="Windows 10 / 11 • Uchi Game Preview"
+               Foreground="#A7A9B7" Margin="0,22,0,0"/>
+   </StackPanel>
+  </Border>
+  <TextBlock Grid.Row="2" Text="Uchi Game • Preview build" Foreground="#777B8D"/>
+ </Grid>
+</Window>
