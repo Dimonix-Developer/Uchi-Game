@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "launcher/**"
+      - "cloud-api/**"
       - ".github/workflows/build-launchers.yml"
   pull_request:
     branches: [main]
