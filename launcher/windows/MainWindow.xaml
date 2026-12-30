@@ -11,7 +11,7 @@
     <TextBlock Text="UCHI GAME" FontSize="27" FontWeight="Bold"/>
     <TextBlock Text="ТВОЯ ИГРОВАЯ БИБЛИОТЕКА" Foreground="#A7A9B7" FontSize="11" Margin="1,3,0,0"/>
    </StackPanel>
-   <Button Grid.Column="1" Content="Uchi ID • Подключение" Padding="16,10" Background="#292D3B" Foreground="White" BorderBrush="#454A5D" Click="UchiId_Click"/>
+   <Button Grid.Column="1" Content="Войти через Uchi ID" Padding="16,10" Background="#292D3B" Foreground="White" BorderBrush="#454A5D" Click="UchiId_Click"/>
   </Grid>
   <Border Grid.Row="1" Margin="0,24" Padding="24" CornerRadius="22" Background="#1B1E29">
    <Grid>
