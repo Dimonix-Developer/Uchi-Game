@@ -5,6 +5,17 @@ const path = require("node:path");
 
 const app = express();
 app.use(express.json({ limit: "32kb" }));
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (origin === "https://dimonix-developer.github.io") {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Uchi-Save-Consent");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.disable("x-powered-by");
 
 const PORT = Number(process.env.PORT || 8080);
@@ -195,11 +206,11 @@ app.post("/v1/device/approve", requireUser, async (req, res) => {
     }
     const query = await db.collection("uchiDeviceSessions")
       .where("userCode", "==", userCode)
-      .where("status", "==", "pending")
       .limit(1).get();
     if (query.empty) return res.status(404).json({ error: "Device code not found or already used." });
     const sessionDoc = query.docs[0];
     const session = sessionDoc.data();
+    if (session.status !== "pending") return res.status(404).json({ error: "Device code not found or already used." });
     if (Number(session.expiresAt) < Date.now()) {
       await sessionDoc.ref.update({ status: "expired" });
       return res.status(410).json({ error: "Device code expired. Start again in Uchi Game." });
@@ -233,8 +244,8 @@ app.post("/v1/device/poll", async (req, res) => {
       if (!snap.exists) return { status: "missing" };
       const data = snap.data();
       if (data.deviceSecretHash !== hashSecret(deviceSecret)) return { status: "invalid" };
-      if (Number(data.expiresAt) < Date.now() && data.status === "pending") {
-        tx.update(ref, { status: "expired" });
+      if (Number(data.expiresAt) < Date.now()) {
+        tx.update(ref, { status: "expired", customToken: admin.firestore.FieldValue.delete() });
         return { status: "expired" };
       }
       if (data.status === "pending") return { status: "pending" };
