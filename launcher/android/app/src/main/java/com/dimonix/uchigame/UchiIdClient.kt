@@ -51,14 +51,17 @@ class UchiIdClient(private val context: Context) {
         context.startActivity(Intent(Intent.ACTION_VIEW, verify).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 
         var customToken: String? = null
-        repeat(100) {
+        var attempts = 0
+        while (attempts < 100 && customToken.isNullOrBlank()) {
             Thread.sleep(3000)
             val (code, text) = request("$API_BASE_URL/v1/device/poll", "POST",
                 JSONObject().put("sessionId", sessionId).put("deviceSecret", deviceSecret))
-            if (code == 202) return@repeat
+            if (code == 202) {
+                attempts++
+                continue
+            }
             check(code in 200..299) { "Не удалось проверить вход Uchi ID (HTTP $code)." }
             customToken = JSONObject(text).getString("customToken")
-            return@repeat
         }
         check(!customToken.isNullOrBlank()) { "Время ожидания входа истекло." }
 
